@@ -7,7 +7,7 @@ Three layers:
    container API (the SDK boundary is faked, never the store). It runs in CI.
 2. ``TestCosmosTenantStoreIntegration`` runs the same suite against the real free-tier ``dev``
    database's ``tenant-ci`` / ``global-ci`` containers. ``integration``-marked AND skipped unless
-   ``TENANT_COSMOS_ENDPOINT`` is set with ``TENANT_COSMOS_CONTAINER_SUFFIX=-ci`` (README).
+   ``TENANT_COSMOS_ENDPOINT`` is set with ``TENANT_COSMOS_CONTAINER_SUFFIX=-ci`` (docs/DEVELOPMENT.md).
 3. Unit tests of the batch / ETag / error-mapping / claim-protocol logic, driving races through
    ``FakeContainer.before_write``.
 """
@@ -146,7 +146,7 @@ def _integration_settings() -> CosmosSettings | None:
 @pytest.mark.integration
 @pytest.mark.skipif(
     _integration_settings() is None,
-    reason="set TENANT_COSMOS_ENDPOINT and TENANT_COSMOS_CONTAINER_SUFFIX=-ci (README)",
+    reason="set TENANT_COSMOS_ENDPOINT and TENANT_COSMOS_CONTAINER_SUFFIX=-ci (docs/DEVELOPMENT.md)",
 )
 class TestCosmosTenantStoreIntegration(TenantStoreConformance):
     """The suite scans whole containers (READ #1, the finalizer, probe counts), so every test

@@ -116,7 +116,12 @@ and the six single-user secrets were deleted from both vaults on 2026-11-15, aft
 
 | Doc | What it is |
 |-----|-----------|
-| [README.md](./README.md) | Newcomer overview, quick start, config, running, deploy |
+| [README.md](./README.md) | Newcomer overview: what it is, status, how it works, quick start, the docs index |
+| [docs/RUNNING.md](./docs/RUNNING.md) | Every command: local demo, real bookings, watcher, tenant jobs, Docker |
+| [docs/CONFIGURATION.md](./docs/CONFIGURATION.md) | TOML settings and every env var (web, tenant store, tenant jobs) |
+| [docs/WEB_APP.md](./docs/WEB_APP.md) | The website page by page, the ranked form, how the site behaves |
+| [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) | Tests, the pre-push hook, the manual integration suites |
+| [docs/ROADMAP.md](./docs/ROADMAP.md) | Milestone table, what is live, what was cut |
 | [PLAN.md](./PLAN.md) | Engine design: state machine, DST math, etiquette, milestones |
 | [MULTIUSER_PLAN.md](./MULTIUSER_PLAN.md) | Multi-user site design and MU milestone table |
 | [infra/AZURE_PLAN.md](./infra/AZURE_PLAN.md) | Azure hosting design, secrets inventory, runbooks |
@@ -150,7 +155,7 @@ project's own commands:
 | `uv run teetime run --config config/local.toml --dry-run true` | One-shot booking attempt, no final POST |
 | `uv run teetime watch --config config/local.toml --dry-run true` | One watcher pass |
 | `uv run teetime show-config --config config/local.toml` | Resolved AppConfig, secrets redacted |
-| `uv run teetime web --port 8000` | Multi-user web app (MU-12). Cosmos when `TENANT_COSMOS_ENDPOINT` is set, else in memory; `TENANT_CREDS_KEYRING` enables connect/refresh/cancel. Env vars in README |
+| `uv run teetime web --port 8000` | Multi-user web app (MU-12). Cosmos when `TENANT_COSMOS_ENDPOINT` is set, else in memory; `TENANT_CREDS_KEYRING` enables connect/refresh/cancel. Env vars in `docs/CONFIGURATION.md` |
 | `uv run teetime tenant-watch --dry-run true` | One tenant-watcher run (MU-10b). Needs `TENANT_CREDS_KEYRING`, plus `TWOCAPTCHA_API_KEY` unless dry-run |
 | `uv run teetime tenant-run --event mb0600et --dry-run true --no-wait` | One tenant booking run for a release event (MU-9b). Same env as `tenant-watch`. Non-zero exit only for systemic causes (MULTIUSER_PLAN §4.5) |
 | `uv run teetime tenant-plan --event mb0600et` | Print an event's pending rows + blind-slot allocation; no ForeUP call |
@@ -284,7 +289,12 @@ the rows below that apply. A new CLI flag, env var or milestone with no doc upda
 
 | Doc | Update when |
 |-----|-------------|
-| `README.md` | Status or roadmap changes; new prerequisites, commands, env vars; architecture changes |
+| `README.md` | Status changes; anything a newcomer reads first (what it is, how it works, quick start, cost). Keep it short: detail goes in the docs below |
+| `docs/RUNNING.md` | New or changed commands and flags; Docker |
+| `docs/CONFIGURATION.md` | New or changed config keys, defaults, env vars |
+| `docs/WEB_APP.md` | Web pages, forms and site behaviour |
+| `docs/DEVELOPMENT.md` | Toolchain, CI checks, manual test suites |
+| `docs/ROADMAP.md` | A milestone or feature done or cut |
 | `CLAUDE.md` | New invariants or agent rules; command changes; new subsystems or Protocols; status changes |
 | `PLAN.md` | Engine milestone done or re-scoped; open questions resolved; new spikes |
 | `MULTIUSER_PLAN.md` | MU milestone done (§12 row) or re-scoped; tenant design changes |

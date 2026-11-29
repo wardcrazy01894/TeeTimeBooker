@@ -469,6 +469,7 @@ _LADDER_SWEEP = (
     "src/teetime/core/CLAUDE.md",
     "config/container.toml",
     "config/example.toml",
+    "docs/CONFIGURATION.md",
 )
 # Every ladder that has shipped and been retired. Newest last: (-400, -250, 0) was retired on
 # 2026-10-02 (operator: the -400 POST was winning consistently, so the middle POST was dropped);
