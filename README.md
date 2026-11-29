@@ -37,7 +37,7 @@ time when one appears.
 | 🎯 **At the drop** | Login pre-warm, pre-solved CAPTCHAs, and a staggered pair of booking POSTs across 06:00:00 |
 | 🔁 **After the drop** | A watcher every 10 minutes books cancellations and upgrades a held tee time to a better one |
 | 🧩 **Platforms** | **ForeUP** (Mangrove Bay) and **TeeItUp** (e.g. Sydney R. Marovitz, Chicago Park District) |
-| ☁️ **Hosting** | Azure Container Apps Jobs and a Container App, Cosmos DB, Key Vault, Bicep, about $5 to $11 a month |
+| ☁️ **Hosting** | Azure Container Apps Jobs and a Container App, Cosmos DB, Key Vault, Bicep, about $12 a month |
 
 <!-- toc -->
 ## Contents
@@ -475,8 +475,18 @@ wires one of them again. The TOML path is stateless between runs and logs to std
 The booking and watch schedules run as **Azure Container Apps Jobs** on UTC crons, secrets live in
 **Azure Key Vault**, and the multi-user site is a **Container App** (prod keeps one replica warm,
 dev scales to zero). The jobs run only the tenant path (MU-19), which reads Cosmos with its
-managed identity. About $5/month for ACR Basic (the jobs sit in the
-free grant), plus up to ~$6/month for prod's always-warm web replica.
+managed identity.
+
+**Cost: about $12 a month** for both environments. Billed in October 2026, the last full month:
+
+| Service | October 2026 | What it is |
+|---|---|---|
+| Azure Container Apps | $6.81 | Prod's always-warm web replica; the jobs sit inside the monthly free grant |
+| Container Registry | $5.16 | One shared Basic registry |
+| Key Vault | $0.36 | Secret reads by the jobs and the web app |
+| ACS Email | $0.01 | Per message sent |
+| Cosmos DB, Log Analytics | $0.00 | Free tier |
+| **Total** | **$12.34** | November 2026 is tracking the same ($11.12 through the 29th) |
 
 | | Dev | Prod |
 |---|---|---|
@@ -579,6 +589,7 @@ flowchart TD
     engine --> adapter
     run --> mail
     watch --> mail
+    web -- "invitations,<br/>feedback" --> mail
 ```
 
 The single-user TOML path wires the same engine with throwaway parts:
