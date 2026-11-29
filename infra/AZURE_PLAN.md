@@ -924,6 +924,22 @@ Prices API, 2026-09-28): idle vCPU $0.000003/s, memory $0.000003/GiB-s. One idle
 past the whole 180k grant, so treat it as real spend). Request-time active seconds are cents.
 The killswitch latch still forces `minReplicas` to 0.
 
+**Actual spend (Cost Management, whole subscription, checked 2026-11-29): about $12/month.** The
+table above is the April 2026 estimate per env; since the shared ACR (one registry, not two) and
+the warm prod web replica, what is billed is:
+
+| Service | Sep 2026 | Oct 2026 | Nov 2026 (to the 29th) |
+|---|---|---|---|
+| Azure Container Apps | $0.00 | $6.81 | $6.12 |
+| Container Registry | $5.03 | $5.16 | $4.75 |
+| Key Vault | $0.24 | $0.36 | $0.25 |
+| ACS Email | $0.00 | $0.01 | $0.01 |
+| Cosmos DB, Log Analytics | $0.00 | $0.00 | $0.00 |
+| **Total** | **$5.27** | **$12.34** | **$11.12** |
+
+Container Apps is a little over the $5.83 idle-replica figure (active seconds on top of idle);
+Key Vault runs about ten times the §9.1 estimate and is still cents.
+
 ### 9.2 Budget alert
 
 Azure Cost Management budgets are **subscription-scoped**, not resource-group-
