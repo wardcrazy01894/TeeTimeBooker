@@ -11,6 +11,7 @@ Back to the [README](../README.md). Settings and env vars: [CONFIGURATION.md](./
 - [The web app](#the-web-app)
 - [Tenant jobs](#tenant-jobs)
 - [Docker](#docker)
+- [How a run works, in detail](#how-a-run-works-in-detail)
 
 <!-- /toc -->
 
@@ -89,3 +90,62 @@ holder) needs contact details: ForeUP transmits only the player count, so guests
 No Azure job runs this config since MU-19 (the jobs run `tenant-run` / `tenant-watch` and no longer
 inject these env vars); `tests/test_container_config_parity.py` fails the build if `compute.bicep`
 wires one of them again. The TOML path is stateless between runs and logs to stdout.
+
+## How a run works, in detail
+
+### The 06:00 booking job
+
+It fires every morning at 05:50 ET: two Azure Container Apps Jobs, one per DST half; the
+wrong-season one exits at the DST gate.
+
+1. The run picks up the dates that open that morning (7 days ahead at Mangrove Bay) and does
+   nothing for anyone who asked for none. A date past its booking cutoff or skipped is left alone.
+2. During the wait the bot logs in and pre-solves CAPTCHAs, then busy-waits to T0.
+3. At T0 Mangrove Bay **blind-POSTs** the top slots nearest the window midpoint without waiting
+   for a search: up to `scheduler.blind_post_max_count` (default 2) POSTs, staggered
+   `-369 / 0` ms across the open (one early, one at T0). It keeps the best booking and cancels
+   any extra. ForeUP's one-reservation-per-day rule rejects the surplus POST once one lands; that
+   is the accepted cost of the hedge.
+4. Only if no blind POST books does it re-check for an existing booking and run one fresh search,
+   picking the slot **closest to the window midpoint** (a 4xx moves to the next-ranked slot).
+5. A live `list_reservations()` check before booking guards against double-booking. The booking
+   POST itself is never retried.
+
+### The cancellation watch job
+
+It runs every 10 minutes in prod, year-round:
+
+1. It polls on every run (no time-of-day gate), so it sees the 06:00 drop and early cancellations.
+2. Each run checks every wanted date still inside its cutoff, one reservation per day. The search
+   is scoped per date, so Saturday and Sunday can have different windows.
+3. It books an open slot in the preferred window at once (including an early-morning recovery if
+   the 06:00 race missed), and upgrades a held booking to a closer-to-midpoint slot.
+
+### Environments
+
+| Environment | What runs |
+|---|---|
+| **Prod** | Booking jobs at 05:50 ET daily, the watcher every 10 minutes, the web app on one warm replica. Real bookings |
+| **Dev** | The same tenant path in dry-run (since MU-17), auto-deployed from `main`, watcher hourly. It sends no email unless its booker fails (invitations excepted) |
+| **Local** | The single-user TOML path (`teetime run` / `watch`), kept for course testing only. Since MU-19 (2026-11-14, in prod since `infra/v3.20.0`) no Azure job can run it, and a rollback is a redeploy of the previous tag |
+
+| | Dev | Prod |
+|---|---|---|
+| Deploy | Auto on merge to `main` | Manual approval, tagged `infra/vX.Y.Z` |
+| Mode | `dryRun = true` | `dryRun = false` |
+| Booking/watch | Tenant path (`tenant-run` / `tenant-watch`), watcher hourly | Tenant path since MU-18 stage B (`infra/v3.0.0`; was TOML `run` / `watch`), watcher every 10 min |
+| TOML job wiring | Removed at MU-19 (2026-11-14) | Removed in prod since `infra/v3.20.0` (2026-11-15) |
+| Web app, ACS email, Cosmos | Deployed (`deployWebApp`/`deployAcsEmail = true`) | Deployed since MU-18 stage A (`infra/v2.17.0`) |
+
+Prod keeps one web replica warm; dev scales to zero. `.github/workflows/azure-iac.yml` runs
+`bicep build` on PRs and deploys.
+
+### The single-user TOML path
+
+The single-user TOML path wires the same engine with throwaway parts:
+
+```
+CLI (TOML path) → Orchestrator / WatchOrchestrator → CourseAdapter (ForeUP / TeeItUp)
+                                                   → BookingStore  (InMemoryStore, per run)
+                                                   → Notifier      (ConsoleNotifier, stdout)
+```

@@ -78,7 +78,8 @@ window as soon as one appears (including a recovery if the 06:00 race missed) an
 tee time to one closer to the middle of your window, until your booking cutoff (default 4 PM the
 day before).
 
-Settings and the reasoning behind the stagger: [docs/CONFIGURATION.md](./docs/CONFIGURATION.md).
+Each step in detail: [docs/RUNNING.md](./docs/RUNNING.md#how-a-run-works-in-detail). Settings and
+the reasoning behind the stagger: [docs/CONFIGURATION.md](./docs/CONFIGURATION.md).
 The engine design: [PLAN.md](./PLAN.md).
 
 ## Quick start
@@ -175,21 +176,24 @@ Design, cost breakdown and runbooks: [infra/AZURE_PLAN.md](./infra/AZURE_PLAN.md
 
 ## Security and compliance
 
-- **Secrets** come from env vars (Key Vault in Azure), never TOML; log handlers redact them.
+- **Secrets** come from env vars (Key Vault in Azure), never TOML; log handlers redact them,
+  including exact registered literals such as decrypted passwords.
 - **Course passwords** are AES-GCM-encrypted with an account-bound AAD; sign-in is invite-only.
 - **Card data.** ForeUP: none handled (card on file at ForeUP). TeeItUp: card details go directly
-  to `tr.gnsvc.com` (GolfNow payments) and are never stored in config or logs.
+  to `tr.gnsvc.com` (GolfNow payments), stored only in `.env` (gitignored), never in config or
+  logs.
 - **Player PII** is SHA-256-prefixed before any attempt-log write.
 - **Anti-bot etiquette.** Honest User-Agent, ≥250 ms between requests, automatic 429 backoff. The
   one exception is the Mangrove Bay T0 burst: a handful of book POSTs staggered across a ~369 ms
-  window, no slot POSTed twice, all but the best cancelled at once. See [PLAN.md §12](./PLAN.md).
+  window, no slot POSTed twice, all but the best cancelled at once, still one booking per
+  request. See [PLAN.md §12](./PLAN.md).
 
 ## Documentation
 
 | Doc | Read it for |
 |-----|-------------|
 | [docs/RUNNING.md](./docs/RUNNING.md) | Every command: local demo, real bookings, watcher, tenant jobs, Docker |
-| [docs/CONFIGURATION.md](./docs/CONFIGURATION.md) | TOML settings and every env var |
+| [docs/CONFIGURATION.md](./docs/CONFIGURATION.md) | TOML settings and every env var; start from `config/example.toml` |
 | [docs/WEB_APP.md](./docs/WEB_APP.md) | The website page by page |
 | [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) | Tests, the pre-push hook, the manual integration suites |
 | [docs/ROADMAP.md](./docs/ROADMAP.md) | Milestones and their status |
