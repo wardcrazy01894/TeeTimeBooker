@@ -135,7 +135,7 @@ delete it here when it ships.
   `RowOutcome`, the Cosmos mapping and `_uncertain_times`, with a round-trip test.
 - **`needs_reconcile` on a PENDING row cannot be cleared via `record_outcomes`**, so that account
   logs in on every watch run (6/hour) until the row books or freezes. Add a flag-clear outcome.
-- **Run the Cosmos integration conformance leg** (README, Development): the index policy now
+- **Run the Cosmos integration conformance leg** (`docs/DEVELOPMENT.md`): the index policy now
   equals `CosmosTenantStore.QUERIED_PATHS` (pinned by `tests/test_cosmos_bicep.py`), but the suite
   had not yet been run against the real account when MU-15b landed. The 2026-09-30 scan found the
   148 integration tests run nowhere automatically, so `delete_invited_user` (IfMatch delete) and

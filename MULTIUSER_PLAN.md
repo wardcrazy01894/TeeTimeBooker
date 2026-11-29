@@ -1552,15 +1552,15 @@ with no POST, within the limits in §11.2.
 
 | Change | Doc sites |
 |--------|-----------|
-| New subsystems (tenant, web), Protocols (`TenantStore`, `UserNotifier`), invariants (leases, ownership, pool leases, exit contract) | CLAUDE.md invariant bullets + Package layout + Status; PLAN.md §1/§5/§9/§9.2/§12/§13.1/§16; README architecture + roadmap |
-| New CLI commands (`tenant-run`, `tenant-watch`, `web`, `tenant-plan`, `tenant-migrate`; the planned `tenant-seed` became the web's Adopt (MU-16b) and `tenant-rekey` is not built, BACKLOG) + env vars | README; AZURE_PLAN §7.3 env inventory; `compute.bicep`/`webapp.bicep`; CLAUDE.md common commands |
+| New subsystems (tenant, web), Protocols (`TenantStore`, `UserNotifier`), invariants (leases, ownership, pool leases, exit contract) | CLAUDE.md invariant bullets + Package layout + Status; PLAN.md §1/§5/§9/§9.2/§12/§13.1/§16; README architecture; `docs/ROADMAP.md` |
+| New CLI commands (`tenant-run`, `tenant-watch`, `web`, `tenant-plan`, `tenant-migrate`; the planned `tenant-seed` became the web's Adopt (MU-16b) and `tenant-rekey` is not built, BACKLOG) + env vars | `docs/RUNNING.md` (commands) + `docs/CONFIGURATION.md` (env vars); AZURE_PLAN §7.3 env inventory; `compute.bicep`/`webapp.bicep`; CLAUDE.md common commands |
 | New KV secrets | AZURE_PLAN §7.1; `keyvault.bicep` comments; parity test |
 | Cosmos account in `rg-teetime-shared` + MI data-plane RBAC; **the "no Azure SDK calls at runtime" property is retired for the tenant path** | AZURE_PLAN §2.1 (shared resources), §6 (state persistence: no longer in-process only), §7.2 (MI now used at runtime for Cosmos, plus the §10.5 hand-run role-assignment runbook); CLAUDE.md "no authenticated Azure SDK calls" claims in Status + the Azure v1 paragraph; `infra/CLAUDE.md` module tree; README architecture |
 | New Bicep modules / job loop / cron param / CPU change | `compute.bicep` comments; AZURE_PLAN §3/§5/§9; `infra/CLAUDE.md` module tree; CLAUDE.md + README schedule claims |
 | Killswitch coupling | `killswitch.bicep` header (12 → 14 actions); `tests/test_killswitch_job_parity.py`; COST_KILLSWITCH_PLAN §2; AZURE_PLAN §9.2 |
 | Adapter capability (E1, E2, E6) + MB grid | `src/teetime/courses/CLAUDE.md` MB section; CLAUDE.md capability bullets |
 | Prod tag bump at step 7 | README / CLAUDE.md / PLAN.md "latest infra tag" (all three, enforced by `tests/test_docs_consistency.py`) |
-| New config keys (`captcha_max_concurrent_solves`, `max_accounts_per_course`, `refresh_ttl_s`, …) | `core/config.py` or tenant settings comments; README config walkthrough; parity tests |
+| New config keys (`captcha_max_concurrent_solves`, `max_accounts_per_course`, `refresh_ttl_s`, …) | `core/config.py` or tenant settings comments; `docs/CONFIGURATION.md`; parity tests |
 | FRONTEND_PLAN superseded; BACKLOG frontend section | supersession banner on docs/plans/FRONTEND_PLAN.md; BACKLOG.md index |
 | TOML retirement (steps 9–10) | CLAUDE.md Status + skip-days bullets; PLAN.md §4.2; LEADTIME_SKIP_PLAN status header; AZURE_PLAN §7.5 |
 

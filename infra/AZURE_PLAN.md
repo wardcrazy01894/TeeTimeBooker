@@ -619,7 +619,7 @@ no longer injected.
 | `TWOCAPTCHA_API_KEY` | secret `TWOCAPTCHA-API-KEY` | yes | no | no |
 | `TEETIME_ENV` | plain (= `envName`) | yes | yes | yes (see the web table) |
 
-**Web-only env** (`teetime-web-<env>`, always set when `deployWebApp`; README's web env table is
+**Web-only env** (`teetime-web-<env>`, always set when `deployWebApp`; `docs/CONFIGURATION.md`'s web settings table is
 the per-variable reference):
 
 | Env var | Kind | Notes |

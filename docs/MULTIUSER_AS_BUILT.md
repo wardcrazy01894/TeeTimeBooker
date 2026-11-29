@@ -140,7 +140,7 @@ token only (`DefaultAzureCredential`; a key-shaped credential is refused), and t
 lists every path the queries filter on — **MU-15b's index policy must include all of them** (Cosmos
 rejects a filter on an unindexed path; the §3.2 list is too short). Tests: the whole conformance
 suite in CI over `tests/tenant/cosmos/fake_container.py` (a fake of the SDK container API, never the
-store) and `integration`-marked against the real `dev` CI containers (README), plus unit tests in
+store) and `integration`-marked against the real `dev` CI containers (`docs/DEVELOPMENT.md`), plus unit tests in
 `tests/tenant/cosmos/test_cosmos_store.py`. Known residual (documented in the module): the
 user-terminal half of the may-become-active guard is a partition query the batch cannot assert. The
 integration leg has NOT run yet (no Cosmos account exists).
