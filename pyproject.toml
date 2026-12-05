@@ -9,7 +9,7 @@ license = { text = "Proprietary" }
 
 # Runtime deps. Pinned loosely; lock via uv.lock once `uv sync` is run.
 dependencies = [
-    "httpx>=0.28.1",        # async-capable HTTP client; cleaner than requests
+    "httpx>=0.29.0",        # async-capable HTTP client; cleaner than requests
     "pydantic>=2.14.4",     # config + payload validation
     "click>=8.5.1",         # CLI
     # NOT imported directly — idna is transitive via httpx/anyio. Kept here ONLY as a
@@ -32,7 +32,7 @@ dependencies = [
     # name no version. Only the web command imports any of them; the booking/watch jobs and
     # the TOML production path never do.
     "fastapi>=0.165.0",         # app factory + routing + dependencies (§8.1)
-    "uvicorn>=0.54.0",          # ASGI server behind `teetime web` (§8.1)
+    "uvicorn>=0.55.0",          # ASGI server behind `teetime web` (§8.1)
     "jinja2>=3.1.6",            # server-rendered templates, autoescape on (§9.1 XSS row)
     "authlib>=1.9.10",           # OAuth 2 / OIDC client for GitHub + Google sign-in (§8.3)
     "itsdangerous>=2.2.0",      # signed session cookie (Starlette SessionMiddleware, §8.3)
