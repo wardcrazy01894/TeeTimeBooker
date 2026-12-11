@@ -25,7 +25,7 @@ dependencies = [
     # MULTIUSER_PLAN §9.2. Fernet was rejected because it has no associated data. The floor
     # is Dependabot-managed (bumped with the lock on every release), so this comment names
     # no version.
-    "cryptography>=50.0.2",
+    "cryptography>=51.0.1",
     # Multi-user web app (MULTIUSER_PLAN §8, MU-12): `teetime web` — the ASGI app factory,
     # server-rendered pages, OAuth sign-in (GitHub + Google), signed sessions and form parsing.
     # Floors are Dependabot-managed (bumped with the lock on every release), so these comments
