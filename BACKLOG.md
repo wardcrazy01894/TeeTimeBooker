@@ -79,6 +79,21 @@ delete it here when it ships.
   experiment: from a dev/manual session, attempt a second booking for a DIFFERENT play date on a
   day we already booked, and read which body comes back.
 
+- **Move the cost killswitch's action group to managed identity before 2027-12-31.** Azure's
+  notice of 2026-12-10: from 31 December 2027, action groups stop running Logic App, Azure
+  Function, Automation Runbook and Event Hub actions that authenticate without a managed
+  identity. `ag-teetime-killswitch-dev` (`infra/bicep/modules/killswitch.bicep`) calls the
+  killswitch Logic App through a `logicAppReceivers` callback URL with an embedded SAS token and
+  has no identity, so after that date the $50 budget alert would stop disabling the jobs, with
+  no error anywhere. Nothing else is affected: the budget emails are email actions (exempt) and
+  no other action group exists. **Wait for the generally available API version**; managed
+  identity support was preview-only when the notice went out. The change: a system-assigned
+  identity on the action group, `managedIdentity` on the receiver, a newer `actionGroups` API
+  version, then check whether the Logic App trigger needs to accept the identity's token in
+  place of the SAS URL (not verified). Re-test the budget alert → Logic App chain end to end
+  (AZURE_PLAN §9.2) and update `docs/plans/COST_KILLSWITCH_PLAN.md`. The notice's Resource
+  Graph query lists non-compliant action groups.
+
 ---
 
 ## Multi-user website
