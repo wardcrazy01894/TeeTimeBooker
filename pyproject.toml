@@ -19,7 +19,7 @@ dependencies = [
     # wording repeated the then-locked one and was false the moment the next bump merged.
     # The CVE boundary stays 3.15, which keeps this a guard rather than a load-bearing
     # requirement. Both properties are pinned by tests/test_docs_consistency.py.
-    "idna>=3.21",
+    "idna>=3.22",
     "ntplib>=0.4",          # best-effort NTP clock-offset for the 6 AM race (RealClock)
     # AES-256-GCM (AESGCM) for tenant credential encryption at rest — tenant/crypto.py,
     # MULTIUSER_PLAN §9.2. Fernet was rejected because it has no associated data. The floor
@@ -31,8 +31,8 @@ dependencies = [
     # Floors are Dependabot-managed (bumped with the lock on every release), so these comments
     # name no version. Only the web command imports any of them; the booking/watch jobs and
     # the TOML production path never do.
-    "fastapi>=0.165.2",         # app factory + routing + dependencies (§8.1)
-    "uvicorn>=0.56.0",          # ASGI server behind `teetime web` (§8.1)
+    "fastapi>=0.168.1",         # app factory + routing + dependencies (§8.1)
+    "uvicorn>=0.57.0",          # ASGI server behind `teetime web` (§8.1)
     "jinja2>=3.1.6",            # server-rendered templates, autoescape on (§9.1 XSS row)
     "authlib>=1.9.11",           # OAuth 2 / OIDC client for GitHub + Google sign-in (§8.3)
     "itsdangerous>=2.2.0",      # signed session cookie (Starlette SessionMiddleware, §8.3)
