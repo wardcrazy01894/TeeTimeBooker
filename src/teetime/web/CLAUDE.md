@@ -40,6 +40,12 @@ load this file: read it first when working there.**
   every static response carries `Cache-Control: no-cache`, so a deploy can never leave browsers on
   stale CSS/JS (dev showed the pre-#268 pickers for hours). Pinned by
   `test_no_template_links_a_static_file_without_its_version`.
+- **The sign-in page carries the link-preview card** (`og:` / `twitter:` tags in `login.html`'s
+  `head_extra` block; image `static/og-image.png`, source `docs/og-image/index.html`). Crawlers
+  need absolute URLs, so they are built from the `public_base_url` template global, and the image
+  still goes through `static_url`. X shows no card without the image. Keep the tags on the
+  sign-in page only, and the image free of course names, logos and emoji glyphs. Pinned by
+  `tests/web/test_web_social_card.py`.
 - **Adopting reservations is operator-only and confirmed** (MU-16b, `web/adopt.py`): it re-plans
   server-side from a trusted snapshot at most 15 minutes old and writes nothing without the
   confirm box; it cannot tell the bot's bookings from a manual one for the same slot, which is why
