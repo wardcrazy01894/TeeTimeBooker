@@ -185,6 +185,14 @@ order.
   AM-7:00 PM), never a free time box offering 4 AM. With script each option row's lists follow the
   course chosen on that row; without it the lists span all your courses and the server refuses a
   window outside the chosen course's hours, naming the course and its hours (2026-10-02).
+- **A posted link shows a preview card.** X, iMessage and Slack ask for `/`, are redirected to the
+  sign-in page and read its `og:` / `twitter:` tags; X draws no card at all without an image
+  (2026-12-23). The image is `web/static/og-image.png` (1200x630), rendered from
+  `docs/og-image/index.html` with the headless-Chrome command in that file's header; re-render and
+  commit it after a branding change. Its URL and `og:url` are absolute on `TEETIME_PUBLIC_BASE_URL`.
+  The card says only what the sign-in page already does: the name, "invite-only", no course name
+  or logo and no emoji glyph. Signed-in pages carry no card tags. Pinned by
+  `tests/web/test_web_social_card.py`.
 - **Sign-in is Google OAuth** in every deployed env, and only an email the operator invited can
   sign in. A person on a non-Gmail address (comcast.net, say) creates a Google account on that
   address first; the sign-in page says how. GitHub sign-in is supported in code but unwired in

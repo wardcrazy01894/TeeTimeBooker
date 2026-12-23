@@ -6,6 +6,7 @@
   <title>{% block title %}TeeTimeBooker{% endblock %}</title>
   <link rel="stylesheet" href="{{ static_url('base.css') }}">
   <script src="{{ static_url('app.js') }}" defer></script>
+  {% block head_extra %}{% endblock %}
 </head>
 <body>
   {% set here = request.url.path if request is defined else "" %}

@@ -991,6 +991,8 @@ def create_app(
     templates.env.globals["time_choices"] = ctx.time_choices
     templates.env.globals["tee_hours"] = ctx.hours_of
     templates.env.globals["static_url"] = _static_url_for(static_asset_versions(STATIC_DIR))
+    # The absolute origin for the link-preview card's URLs (login.html): crawlers need them whole.
+    templates.env.globals["public_base_url"] = ctx.settings.public_base_url
     templates.env.globals["ranking_example"] = ranking_example()
     templates.env.globals["display_name_max_len"] = DISPLAY_NAME_MAX_LEN
     templates.env.globals["cutoff_days_choices"] = CUTOFF_DAYS_CHOICES

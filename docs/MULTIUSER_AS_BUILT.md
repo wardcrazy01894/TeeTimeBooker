@@ -1330,3 +1330,11 @@ the deploy. Sleeps are overridable (`MIGRATE_RETRY_SLEEP_S`, `MIGRATE_POLL_SLEEP
 `tests/test_azure_iac_migrate_step.py` can run the real script against a fake `az` under
 `bash -eo pipefail`.
 
+## Link-preview card (2026-12-23)
+
+Operator request, after links to two sibling sites went out on X with no card: X draws none for a
+page without an image. `login.html` fills a new `head_extra` block in `base.html` with the `og:` /
+`twitter:` tags (`summary_large_image`); a crawler asking for `/` is redirected there. The image is
+`web/static/og-image.png` (1200x630), rendered from `docs/og-image/index.html`; its URL is
+`public_base_url` (a new template global) + `static_url('og-image.png')`, since crawlers need it
+absolute. No route, env var or header changed. Tests: `tests/web/test_web_social_card.py`.
