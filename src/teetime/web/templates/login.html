@@ -2,25 +2,25 @@
 {% block title %}Sign in · TeeTimeBooker{% endblock %}
 {# The link-preview card (X, iMessage, Slack): a crawler asking for / is redirected here. X draws
    no card without an image, and both URLs must be absolute, so they hang off the one public
-   origin. The image is docs/og-image/index.html rendered to static/og-image.png (docs/WEB_APP.md).
+   origin. The text is what this page already shows a stranger (the name, invite-only), no more. The image is docs/og-image/index.html rendered to static/og-image.png (docs/WEB_APP.md).
    Pinned by tests/web/test_web_social_card.py. #}
 {% block head_extra %}
   {% set card_image = public_base_url ~ static_url('og-image.png') %}
-  <meta name="description" content="Weekend tee times, booked for you. Invite-only.">
+  <meta name="description" content="TeeTimeBooker is invite-only.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ public_base_url }}/">
   <meta property="og:site_name" content="TeeTimeBooker">
-  <meta property="og:title" content="TeeTimeBooker: weekend tee times, booked for you">
-  <meta property="og:description" content="Weekend tee times, booked for you. Invite-only.">
+  <meta property="og:title" content="TeeTimeBooker">
+  <meta property="og:description" content="TeeTimeBooker is invite-only.">
   <meta property="og:image" content="{{ card_image }}">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="TeeTimeBooker: weekend tee times, booked for you">
+  <meta property="og:image:alt" content="TeeTimeBooker: invite-only">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{{ card_image }}">
-  <meta name="twitter:title" content="TeeTimeBooker: weekend tee times, booked for you">
-  <meta name="twitter:description" content="Weekend tee times, booked for you. Invite-only.">
+  <meta name="twitter:title" content="TeeTimeBooker">
+  <meta name="twitter:description" content="TeeTimeBooker is invite-only.">
 {% endblock %}
 {% block content %}
 <section class="center-card">

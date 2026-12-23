@@ -190,8 +190,9 @@ order.
   (2026-12-23). The image is `web/static/og-image.png` (1200x630), rendered from
   `docs/og-image/index.html` with the headless-Chrome command in that file's header; re-render and
   commit it after a branding change. Its URL and `og:url` are absolute on `TEETIME_PUBLIC_BASE_URL`.
-  The card says only what the sign-in page already does: the name, "invite-only", no course name
-  or logo and no emoji glyph. Signed-in pages carry no card tags. Pinned by
+  The card and its tags say only what the sign-in page already shows a stranger: the name and
+  "invite-only" (no tagline, no course name or logo, no emoji glyph). Signed-in pages carry no
+  card tags. Pinned by
   `tests/web/test_web_social_card.py`.
 - **Sign-in is Google OAuth** in every deployed env, and only an email the operator invited can
   sign in. A person on a non-Gmail address (comcast.net, say) creates a Google account on that

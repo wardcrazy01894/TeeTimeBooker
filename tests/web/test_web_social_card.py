@@ -11,8 +11,11 @@ import re
 import struct
 
 import httpx
+import respx
 
-from tests.web.conftest import BASE_URL
+from teetime.tenant.in_memory_store import InMemoryTenantStore
+
+from .conftest import BASE_URL, GitHubIdentity, make_invited, mock_github, sign_in
 
 _META = re.compile(r"<meta\b[^>]*>")
 
@@ -47,14 +50,6 @@ async def test_sign_in_page_names_the_card_image_by_absolute_url_on_the_public_o
     assert _meta(html, "property", "og:url") == f"{BASE_URL}/"
     assert _meta(html, "property", "og:image:width") == "1200"
     assert _meta(html, "property", "og:image:height") == "630"
-    for attr, key in (
-        ("property", "og:title"),
-        ("property", "og:description"),
-        ("property", "og:image:alt"),
-        ("name", "twitter:title"),
-        ("name", "twitter:description"),
-    ):
-        assert len(_meta(html, attr, key)) > 10, key
 
 
 async def test_the_card_image_is_served_without_a_session_as_a_1200x630_png(
@@ -71,9 +66,33 @@ async def test_the_card_image_is_served_without_a_session_as_a_1200x630_png(
     assert len(body) < 1_000_000
 
 
-async def test_signed_out_pages_other_than_sign_in_do_not_repeat_the_card(
+async def test_a_signed_in_page_does_not_repeat_the_card(
+    client: httpx.AsyncClient, store: InMemoryTenantStore, provider_mock: respx.MockRouter
+) -> None:
+    # One home for the tags: if they moved into the shared layout, every page would carry them.
+    await store.upsert_user(make_invited("turk@example.test"))
+    mock_github(provider_mock, GitHubIdentity(emails=[("turk@example.test", True)]))
+    assert (await sign_in(client)).status_code == 303
+    dashboard = await client.get("/")
+    assert dashboard.status_code == 200
+    assert "Sign out" in dashboard.text  # the shared layout did render
+    assert "og:" not in dashboard.text
+    assert "twitter:" not in dashboard.text
+
+
+async def test_the_card_tells_a_stranger_no_more_than_the_sign_in_page_does(
     client: httpx.AsyncClient,
 ) -> None:
-    # One home for the tags: the base template must not grow a second copy.
-    missing = await client.get("/no-such-page")
-    assert "og:image" not in missing.text
+    html = (await client.get("/login")).text
+    said = {
+        _meta(html, attr, key)
+        for attr, key in (
+            ("name", "description"),
+            ("property", "og:title"),
+            ("property", "og:description"),
+            ("property", "og:image:alt"),
+            ("name", "twitter:title"),
+            ("name", "twitter:description"),
+        )
+    }
+    assert said == {"TeeTimeBooker", "TeeTimeBooker is invite-only.", "TeeTimeBooker: invite-only"}
