@@ -161,7 +161,11 @@ delete it here when it ships.
   canary (`tests/test_foreup_canary.py`) needs credentials and stays manual.
 - **authlib's httpx integration is deprecated** (`AuthlibDeprecationWarning: ... use httpx2`,
   seen at test collection 2026-09-30). The OAuth flow uses it; move to the replacement before an
-  authlib release drops it.
+  authlib release drops it. As of authlib 1.10 (#398 review, 2026-12-25) it imports `httpx2` when
+  that package is installed and falls back to `httpx` otherwise. `httpx2` is not in `uv.lock`, so
+  nothing changes today, but if a dependency ever pulls it in authlib switches clients silently
+  and the respx mocks in `tests/web/` stop intercepting the provider calls. Check `uv.lock` for
+  `httpx2` on any authlib bump.
 - **`teetime tenant-rekey` for keyring rotation** (full-repo scan 2026-09-30). The rotation
   runbook (MULTIUSER_PLAN §9.2) needs a command that re-encrypts every stored course password onto
   the active kid; `tenant/crypto.py::rekey_password` / `needs_rekey` exist and are tested, but no

@@ -8,6 +8,8 @@ over ``http://testserver`` every authenticated test would silently look signed-o
 
 from __future__ import annotations
 
+import base64
+import json
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -18,6 +20,8 @@ from uuid import uuid4
 import httpx
 import pytest
 import respx
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from fastapi import FastAPI
 
 from teetime.core.clock import FakeClock
@@ -36,6 +40,8 @@ GITHUB_API = "https://api.github.com"
 GOOGLE_DISCOVERY = "https://accounts.google.com/.well-known/openid-configuration"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 GOOGLE_USERINFO = "https://openidconnect.googleapis.com/v1/userinfo"
+GOOGLE_JWKS = "https://www.googleapis.com/oauth2/v3/certs"
+GOOGLE_ISSUER = "https://accounts.google.com"
 
 
 @pytest.fixture
@@ -168,11 +174,11 @@ def mock_google(router: respx.MockRouter, identity: GoogleIdentity) -> None:
         return_value=httpx.Response(
             200,
             json={
-                "issuer": "https://accounts.google.com",
+                "issuer": GOOGLE_ISSUER,
                 "authorization_endpoint": "https://accounts.google.com/o/oauth2/v2/auth",
                 "token_endpoint": GOOGLE_TOKEN_URL,
                 "userinfo_endpoint": GOOGLE_USERINFO,
-                "jwks_uri": "https://www.googleapis.com/oauth2/v3/certs",
+                "jwks_uri": GOOGLE_JWKS,
                 "response_types_supported": ["code"],
                 "subject_types_supported": ["public"],
                 "id_token_signing_alg_values_supported": ["RS256"],
@@ -189,7 +195,7 @@ def mock_google(router: respx.MockRouter, identity: GoogleIdentity) -> None:
             json={"access_token": "ya29.test", "token_type": "Bearer", "expires_in": 3599},
         )
     )
-    router.get(GOOGLE_USERINFO).mock(
+    router.get(GOOGLE_USERINFO, name="google_userinfo").mock(
         return_value=httpx.Response(
             200,
             json={
@@ -200,6 +206,71 @@ def mock_google(router: respx.MockRouter, identity: GoogleIdentity) -> None:
             },
         )
     )
+
+
+def _b64url(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+
+def mock_google_id_token(
+    router: respx.MockRouter,
+    identity: GoogleIdentity,
+    *,
+    nonce: str,
+    audience: str = "gg-id",
+    issuer: str = GOOGLE_ISSUER,
+    forge_signature: bool = False,
+) -> respx.Route:
+    """Real Google's shape: the token response carries an RS256 ``id_token`` and authlib takes
+    the identity from its validated claims. Call AFTER ``mock_google`` (it replaces the token
+    route and adds the JWKS one). Returns the userinfo route, so a test can assert the app did
+    not need it. The JWT is built by hand on ``cryptography`` (a direct dependency) so the
+    fixture does not lean on whichever JOSE library authlib happens to ship with.
+    """
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    numbers = key.public_key().public_numbers()
+    jwk = {
+        "kty": "RSA",
+        "kid": "test-kid",
+        "use": "sig",
+        "alg": "RS256",
+        "n": _b64url(numbers.n.to_bytes((numbers.n.bit_length() + 7) // 8, "big")),
+        "e": _b64url(numbers.e.to_bytes(3, "big")),
+    }
+    now = int(datetime.now(UTC).timestamp())
+    claims = {
+        "iss": issuer,
+        "aud": audience,
+        "sub": identity.subject,
+        "email": identity.email,
+        "email_verified": identity.email_verified,
+        "name": identity.name,
+        "nonce": nonce,
+        "iat": now,
+        "exp": now + 3600,
+    }
+    header = {"alg": "RS256", "typ": "JWT", "kid": "test-kid"}
+    signing_input = f"{_b64url(json.dumps(header).encode())}.{_b64url(json.dumps(claims).encode())}"
+    # A forged token is signed by a key the JWKS does not publish.
+    signer = (
+        rsa.generate_private_key(public_exponent=65537, key_size=2048) if forge_signature else key
+    )
+    signature = signer.sign(signing_input.encode(), padding.PKCS1v15(), hashes.SHA256())
+    router.get(GOOGLE_JWKS).mock(return_value=httpx.Response(200, json={"keys": [jwk]}))
+    router.post(GOOGLE_TOKEN_URL).mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "access_token": "ya29.test",
+                "token_type": "Bearer",
+                "expires_in": 3599,
+                "id_token": f"{signing_input}.{_b64url(signature)}",
+            },
+        )
+    )
+    # The route `mock_google` registered, looked up by name: asking the router for the URL
+    # again would merge an unmocked route over it and wipe its response.
+    return router["google_userinfo"]
 
 
 async def sign_in(client: httpx.AsyncClient, *, provider: str = "github") -> httpx.Response:

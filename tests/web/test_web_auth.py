@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import replace
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -26,6 +27,7 @@ from .conftest import (
     make_invited,
     mock_github,
     mock_google,
+    mock_google_id_token,
     sign_in,
 )
 
@@ -138,6 +140,79 @@ async def test_google_unverified_email_is_403(
     await _add_invite(store)
     mock_google(provider_mock, GoogleIdentity(subject="g-1", email=INVITED, email_verified=False))
     assert (await sign_in(client, provider="google")).status_code == 403
+
+
+async def _google_id_token_callback(
+    client: httpx.AsyncClient,
+    provider_mock: respx.MockRouter,
+    identity: GoogleIdentity,
+    **overrides: Any,
+) -> tuple[httpx.Response, respx.Route]:
+    """The Google round-trip as Google really answers it: an ``id_token`` bound to the nonce
+    the app put in the authorize URL. Returns the callback response and the userinfo route."""
+    mock_google(provider_mock, identity)
+    start = await client.get("/login/google")
+    assert start.status_code == 302, start.text
+    query = parse_qs(urlparse(start.headers["location"]).query)
+    nonce = overrides.pop("nonce", query["nonce"][0])
+    userinfo = mock_google_id_token(provider_mock, identity, nonce=nonce, **overrides)
+    callback = await client.get(
+        "/auth/google/callback", params={"code": "code-1", "state": query["state"][0]}
+    )
+    return callback, userinfo
+
+
+async def test_google_signin_takes_identity_from_a_valid_id_token(
+    client: httpx.AsyncClient, store: InMemoryTenantStore, provider_mock: respx.MockRouter
+) -> None:
+    await _add_invite(store)
+    r, userinfo = await _google_id_token_callback(
+        client, provider_mock, GoogleIdentity(subject="g-1", email=INVITED)
+    )
+    assert r.status_code == 303
+    user = await store.get_user_by_subject("google", "g-1")
+    assert user is not None and user.status is UserStatus.ACTIVE
+    # The claims came from the validated id_token: the userinfo endpoint was not consulted.
+    assert not userinfo.called
+
+
+async def test_google_id_token_unverified_email_is_403(
+    client: httpx.AsyncClient, store: InMemoryTenantStore, provider_mock: respx.MockRouter
+) -> None:
+    await _add_invite(store)
+    r, userinfo = await _google_id_token_callback(
+        client, provider_mock, GoogleIdentity(subject="g-1", email=INVITED, email_verified=False)
+    )
+    assert r.status_code == 403
+    # Refused on the id_token's own claim, not on a userinfo answer.
+    assert not userinfo.called
+    assert await store.get_user_by_subject("google", "g-1") is None
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"nonce": "not-the-nonce-the-app-sent"},
+        {"audience": "some-other-client"},
+        {"issuer": "https://accounts.evil.test"},
+        {"forge_signature": True},
+    ],
+    ids=["nonce", "audience", "issuer", "signature"],
+)
+async def test_google_id_token_that_fails_validation_signs_nobody_in(
+    client: httpx.AsyncClient,
+    store: InMemoryTenantStore,
+    provider_mock: respx.MockRouter,
+    override: dict[str, Any],
+) -> None:
+    """An id_token for another login (nonce), another app (aud), from another issuer, or signed
+    by a key Google does not publish is refused at the token exchange: no session, no user."""
+    await _add_invite(store)
+    r, _ = await _google_id_token_callback(
+        client, provider_mock, GoogleIdentity(subject="g-1", email=INVITED), **override
+    )
+    assert r.status_code == 400
+    assert await store.get_user_by_subject("google", "g-1") is None
 
 
 async def test_operator_email_is_implicitly_invited(
