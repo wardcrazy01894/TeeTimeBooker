@@ -142,14 +142,6 @@ no_implicit_reexport = true
 module = ["ntplib.*"]
 ignore_missing_imports = true
 
-# authlib ships no `py.typed` and no stub package exists, so this is the ONE per-module
-# exception (deliberately NOT a blanket `ignore_missing_imports`). Every authlib call is
-# confined to `web/oauth.py`, which narrows each untyped result to a typed value at the
-# boundary so the rest of the web package stays fully checked under strict mode.
-[[tool.mypy.overrides]]
-module = ["authlib.*"]
-ignore_missing_imports = true
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
