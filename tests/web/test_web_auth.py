@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import replace
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -145,7 +146,7 @@ async def _google_id_token_callback(
     client: httpx.AsyncClient,
     provider_mock: respx.MockRouter,
     identity: GoogleIdentity,
-    **overrides: str,
+    **overrides: Any,
 ) -> tuple[httpx.Response, respx.Route]:
     """The Google round-trip as Google really answers it: an ``id_token`` bound to the nonce
     the app put in the authorize URL. Returns the callback response and the userinfo route."""
@@ -179,10 +180,12 @@ async def test_google_id_token_unverified_email_is_403(
     client: httpx.AsyncClient, store: InMemoryTenantStore, provider_mock: respx.MockRouter
 ) -> None:
     await _add_invite(store)
-    r, _ = await _google_id_token_callback(
+    r, userinfo = await _google_id_token_callback(
         client, provider_mock, GoogleIdentity(subject="g-1", email=INVITED, email_verified=False)
     )
     assert r.status_code == 403
+    # Refused on the id_token's own claim, not on a userinfo answer.
+    assert not userinfo.called
     assert await store.get_user_by_subject("google", "g-1") is None
 
 
@@ -192,17 +195,18 @@ async def test_google_id_token_unverified_email_is_403(
         {"nonce": "not-the-nonce-the-app-sent"},
         {"audience": "some-other-client"},
         {"issuer": "https://accounts.evil.test"},
+        {"forge_signature": True},
     ],
-    ids=["nonce", "audience", "issuer"],
+    ids=["nonce", "audience", "issuer", "signature"],
 )
 async def test_google_id_token_that_fails_validation_signs_nobody_in(
     client: httpx.AsyncClient,
     store: InMemoryTenantStore,
     provider_mock: respx.MockRouter,
-    override: dict[str, str],
+    override: dict[str, Any],
 ) -> None:
-    """An id_token for another login (nonce), another app (aud) or from another issuer is
-    refused at the token exchange: no session, no bound user."""
+    """An id_token for another login (nonce), another app (aud), from another issuer, or signed
+    by a key Google does not publish is refused at the token exchange: no session, no user."""
     await _add_invite(store)
     r, _ = await _google_id_token_callback(
         client, provider_mock, GoogleIdentity(subject="g-1", email=INVITED), **override

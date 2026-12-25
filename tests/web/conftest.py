@@ -195,7 +195,7 @@ def mock_google(router: respx.MockRouter, identity: GoogleIdentity) -> None:
             json={"access_token": "ya29.test", "token_type": "Bearer", "expires_in": 3599},
         )
     )
-    router.get(GOOGLE_USERINFO).mock(
+    router.get(GOOGLE_USERINFO, name="google_userinfo").mock(
         return_value=httpx.Response(
             200,
             json={
@@ -219,6 +219,7 @@ def mock_google_id_token(
     nonce: str,
     audience: str = "gg-id",
     issuer: str = GOOGLE_ISSUER,
+    forge_signature: bool = False,
 ) -> respx.Route:
     """Real Google's shape: the token response carries an RS256 ``id_token`` and authlib takes
     the identity from its validated claims. Call AFTER ``mock_google`` (it replaces the token
@@ -250,7 +251,11 @@ def mock_google_id_token(
     }
     header = {"alg": "RS256", "typ": "JWT", "kid": "test-kid"}
     signing_input = f"{_b64url(json.dumps(header).encode())}.{_b64url(json.dumps(claims).encode())}"
-    signature = key.sign(signing_input.encode(), padding.PKCS1v15(), hashes.SHA256())
+    # A forged token is signed by a key the JWKS does not publish.
+    signer = (
+        rsa.generate_private_key(public_exponent=65537, key_size=2048) if forge_signature else key
+    )
+    signature = signer.sign(signing_input.encode(), padding.PKCS1v15(), hashes.SHA256())
     router.get(GOOGLE_JWKS).mock(return_value=httpx.Response(200, json={"keys": [jwk]}))
     router.post(GOOGLE_TOKEN_URL).mock(
         return_value=httpx.Response(
@@ -263,7 +268,9 @@ def mock_google_id_token(
             },
         )
     )
-    return router.get(GOOGLE_USERINFO)
+    # The route `mock_google` registered, looked up by name: asking the router for the URL
+    # again would merge an unmocked route over it and wipe its response.
+    return router["google_userinfo"]
 
 
 async def sign_in(client: httpx.AsyncClient, *, provider: str = "github") -> httpx.Response:
