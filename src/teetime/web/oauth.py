@@ -1,7 +1,7 @@
 """OAuth sign-in via authlib (MULTIUSER_PLAN §8.3) — the ONLY module that touches authlib.
 
-authlib ships no type information (see the per-module override in pyproject), so this shim
-narrows every untyped result to a typed ``ProviderIdentity`` at the boundary. Identity is the
+This shim narrows every authlib result to a typed ``ProviderIdentity`` at the boundary
+(authlib ships ``py.typed`` only from 1.10, and the shim does not lean on it). Identity is the
 immutable ``(provider, subject)`` pair; the emails it reports are ONLY the ones the provider
 itself has verified — GitHub via ``GET /user/emails`` entries with ``verified: true`` (never
 the profile's public ``email`` field), Google via the ``email_verified`` claim. Everything else
@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 from authlib.integrations.starlette_client import OAuth
 from starlette.requests import Request
@@ -22,7 +23,7 @@ log = logging.getLogger(__name__)
 
 PROVIDERS: tuple[str, ...] = ("github", "google")
 
-_GITHUB = {
+_GITHUB: dict[str, Any] = {
     "authorize_url": "https://github.com/login/oauth/authorize",
     "access_token_url": "https://github.com/login/oauth/access_token",
     "api_base_url": "https://api.github.com/",
@@ -30,7 +31,7 @@ _GITHUB = {
     # server ignores it (RFC 6749 §3.1: unrecognised params are ignored).
     "client_kwargs": {"scope": "user:email", "code_challenge_method": "S256"},
 }
-_GOOGLE = {
+_GOOGLE: dict[str, Any] = {
     # OIDC discovery gives the authorize/token/userinfo/jwks endpoints and lets authlib
     # validate an id_token when one is returned.
     "server_metadata_url": "https://accounts.google.com/.well-known/openid-configuration",
