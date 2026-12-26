@@ -62,7 +62,7 @@ Two paths exist side by side:
 
 | | |
 |---|---|
-| Latest infra tag | latest infra tag `infra/v3.25.0` (2026-11-27: a reservation gone from the course's list around its tee time is played, one gone over an hour earlier is cancelled; the used-tee-times report counts a tee time from its tee time on, the same day; the web cancel refuses a started tee time; fastapi 0.165.0, authlib 1.9.10, pydantic 2.14.4; no booking-behaviour change); history in [docs/RELEASES.md](./docs/RELEASES.md) |
+| Latest infra tag | latest infra tag `infra/v3.26.0` (2026-12-26: the sign-in page carries a link-preview card; a month of dependency updates: httpx 0.29.0, fastapi 0.168.4, uvicorn 0.58.0, authlib 1.10.0, cryptography 51.0.1, a newer `python:3.15-slim` image; no booking-behaviour change); history in [docs/RELEASES.md](./docs/RELEASES.md) |
 | Mode | `dryRun=false`, `killswitchFired=false`, `enableSchedules=true` |
 | Booking jobs | `teetime-job-prod-edt` `50 9 * * *` and `teetime-job-prod-est` `50 10 * * *` (05:50 ET, one per DST half), 1200 s timeout; `tenant-run --event mb0600et --wait` since MU-18 stage B (was `run --wait`) |
 | Watch job | `teetime-watch-job-prod` `*/10 * * * *`, 300 s timeout; `tenant-watch` since MU-18 stage B |

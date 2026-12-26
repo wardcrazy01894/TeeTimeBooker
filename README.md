@@ -41,7 +41,7 @@ time when one appears.
 ## Status
 
 > **Prod is live** (`dryRun=false`) on the multi-user tenant path at the
-> latest infra tag `infra/v3.25.0` (2026-11-27). Release history:
+> latest infra tag `infra/v3.26.0` (2026-12-26). Release history:
 > [docs/RELEASES.md](./docs/RELEASES.md).
 
 | Environment | What runs |

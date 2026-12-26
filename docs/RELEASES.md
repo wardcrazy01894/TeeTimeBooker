@@ -12,6 +12,7 @@ every merge and is not tagged.
 ## Contents
 
 - [Summary](#summary)
+- [infra/v3.26.0: 2026-12-26 (`main`@`562af5c`)](#infrav3260-2026-12-26-main562af5c)
 - [infra/v3.25.0: 2026-11-27 (`main`@`38b3186`)](#infrav3250-2026-11-27-main38b3186)
 - [infra/v3.24.0: 2026-11-27 (`main`@`58f7753`)](#infrav3240-2026-11-27-main58f7753)
 - [infra/v3.23.0: 2026-11-26 (`main`@`16e5c5b`)](#infrav3230-2026-11-26-main16e5c5b)
@@ -64,6 +65,7 @@ every merge and is not tagged.
 
 | Tag | Deployed | `main` | Booking behaviour | Headline |
 |-----|----------|--------|-------------------|----------|
+| `infra/v3.26.0` | 2026-12-26 | `562af5c` | unchanged (web sign-in page + deps) | The sign-in page carries a link-preview card (title, description, image) for links shared in chats and on social sites; a month of dependency updates: httpx 0.29.0, fastapi 0.168.4, uvicorn 0.58.0, authlib 1.10.0, cryptography 51.0.1, python-multipart 0.0.37, azure-cosmos 4.17.2, azure-identity 1.27.1, a newer `python:3.15-slim` image; ruff 0.17.8, mypy 2.5.0, setup-uv 10.4.2, azure/login 3.1.1 (#386–#391, #393–#400) |
 | `infra/v3.25.0` | 2026-11-27 | `38b3186` | unchanged (watcher bookkeeping + web + deps) | The check-in rule turns on the tee time: gone within the hour before it, or later, is played; gone earlier is cancelled. Tee times count as used the same day; the web cancel refuses a started tee time; fastapi 0.165.0, authlib 1.9.10, pydantic 2.14.4, ruff 0.17.6, setup-uv 10.4.0 (#375, #376, #377, #380, #382) |
 | `infra/v3.24.0` | 2026-11-27 | `58f7753` | unchanged (watcher bookkeeping + web) | A reservation gone from the course's list on its own day is played, not cancelled: the watcher leaves the row booked and sends no "cancelled at the course" email, and the used-tee-times report counts the five it had written cancelled; footer credit links to spicyals.com (#378, #379) |
 | `infra/v3.23.0` | 2026-11-26 | `16e5c5b` | unchanged (web only + web deps) | The operator's upcoming-tee-times page: `/admin/upcoming` lists every person's booked tee times for the next 21 days, soonest first, and the dates still being looked for; fastapi 0.163.1, authlib 1.9.8, python-multipart 0.0.34; pytest-asyncio 1.5.0, ruff 0.17.5 (#371, #372, #373) |
@@ -108,6 +110,26 @@ every merge and is not tagged.
 | `infra/v2.4.0` | | | **changed** | Race pre-warm bundle |
 | `infra/v2.2.0` | | | **changed** | Within-window upgrade |
 | `infra/v2.1.0` | 2026-06-10 | | **changed** | Multi-day Sat+Sun, cutoff + skip-days live |
+
+## infra/v3.26.0: 2026-12-26 (`main`@`562af5c`)
+
+One web change and a month of Dependabot PRs, cut after a repo triage that found nothing open.
+**No booking-behaviour change**: no engine, tenant or infra code changed. The booking jobs do
+get a newer HTTP client (httpx 0.29.0); dev ran its 05:50 drop on that lock the same morning
+(`5191771`, which differs from the tagged commit by tests and BACKLOG.md only).
+
+- **Link-preview card on the sign-in page** (#396): `og:` and `twitter:` tags plus
+  `static/og-image.png`, so a shared link to the site shows a title, a description and an
+  image. The tags sit on the sign-in page only and their URLs are absolute, built from
+  `public_base_url`. Details: `src/teetime/web/CLAUDE.md`.
+- **Runtime dependencies** (#387, #390, #391, #394, #398): httpx 0.28.1 to 0.29.0, idna 3.22,
+  cryptography 50.0.2 to 51.0.1, fastapi 0.165.0 to 0.168.4, uvicorn 0.54.0 to 0.58.0,
+  authlib 1.9.10 to 1.10.0 (it now ships type information, so the mypy override for it is
+  gone), python-multipart 0.0.37, azure-cosmos 4.17.2, azure-identity 1.27.1.
+- **Base image** (#386, #393): two `python:3.15-slim` digest bumps.
+- **Tooling and CI only**: ruff 0.17.8, mypy 2.5.0, filelock 4.3.0 (#388, #395, #399);
+  setup-uv 10.4.2 (#389), azure/login 3.1.1 (#397).
+- **Tests** (#400): Google sign-in is covered with a real `id_token`.
 
 ## infra/v3.25.0: 2026-11-27 (`main`@`38b3186`)
 
