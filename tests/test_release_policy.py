@@ -129,9 +129,14 @@ def test_cron_pair_halves_ordered_by_utc_offset_not_dst_flag() -> None:
     daylight half is the one with the LARGER offset (clocks sprung forward). Morocco is the
     case a ``dst()`` heuristic mishandles: tzdata models it as permanent UTC+1 with ``dst()``
     non-zero year-round (except the Ramadan dip in between), so both probes share an offset
-    and the pair must be DEDUPED, not two identical 'daylight' crons."""
+    and the pair must be DEDUPED, not two identical 'daylight' crons.
+
+    The probe year is PINNED to 2025. The default is the current UTC year, and tzdata now ends
+    Morocco's UTC+1 on 2026-09-20 (UTC+0 from then on), so on 2027-01-01 the default-year pair
+    became ``50 5`` and this test went red on ``main`` with no code change. 2025 lies wholly in
+    the past, where tzdata does not change, and is a year the docstring's model describes."""
     casa = ReleasePolicy(advance_days=7, release_time=time(6, 0), timezone="Africa/Casablanca")
-    pair = cron_pair(casa)
+    pair = cron_pair(casa, probe_year=2025)
     assert pair == ("50 4 * * *", "50 4 * * *")
     assert pair.deduped is True
     # The Jan/Jul probes cannot see a DST period that lies strictly BETWEEN them (Casablanca's
