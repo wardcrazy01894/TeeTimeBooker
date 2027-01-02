@@ -3,7 +3,7 @@
 # PRs digest/tag bumps so the pin tracks upstream security patches instead of rotting.
 # 3.15 adopted 2026-11-14 (Dependabot #359) together with CI's setup-python (ci.yml)
 # and the requires-python/ruff/mypy floor, so every environment runs one interpreter.
-FROM python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 
 # Disable .pyc files and buffer flushing; uv link mode required in containers
 # (hardlinks don't work across overlay filesystem layers)
