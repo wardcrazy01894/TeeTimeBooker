@@ -233,17 +233,18 @@ def cron_pair(
     converted with the zone's rules and classified by ``utcoffset()``: the half with the
     LARGER offset is daylight (clocks sprung forward), so a southern-hemisphere zone still
     comes out ``(daylight, standard)``. ``dst()`` is deliberately NOT used — it is a heuristic
-    tzdata does not model uniformly (Africa/Casablanca reports ``dst() != 0`` for its permanent
-    UTC+1). **Equal offsets ⇒ the same cron twice**, and the pair reports ``deduped=True``:
-    that is NOT tolerable as two jobs (both would fire at one instant and both pass the gate —
-    two runners racing one event), so MU-15a derives from ``CronPair.jobs``, which is then a
-    1-tuple.
+    tzdata does not model uniformly (Africa/Casablanca reported ``dst() != 0`` for the UTC+1
+    it kept year-round until tzdata ended it on 2026-09-20). **Equal offsets ⇒ the same cron
+    twice**, and the pair reports ``deduped=True``: that is NOT tolerable as two jobs (both
+    would fire at one instant and both pass the gate — two runners racing one event), so
+    MU-15a derives from ``CronPair.jobs``, which is then a 1-tuple.
 
     Known limits, all outside the ratified v1 band or unreachable by any planned course (US
     zones only), documented rather than handled: (a) a DST period lying strictly BETWEEN the
-    two probes (Casablanca's Ramadan dip) is invisible — the pair is deduped and the runner
-    would be an hour off for those weeks; (b) a 30-minute DST offset (Australia/Lord_Howe)
-    puts the wrong-season cron in the SAME gate hour, so both jobs pass — a double fire;
+    two probes (Casablanca's Ramadan dip, through 2026) is invisible — the pair is deduped
+    and the runner would be an hour off for those weeks; (b) a 30-minute DST offset
+    (Australia/Lord_Howe) puts the wrong-season cron in the SAME gate hour, so both jobs pass
+    — a double fire;
     (c) a zone whose transition instant falls between the two crons (EET's 04:00-local
     fall-back with a 04:xx release) also double-fires on that one morning. The validator's
     04-22 band and 1-hour US transitions at 02:00 local make (b)/(c) impossible for MB and
