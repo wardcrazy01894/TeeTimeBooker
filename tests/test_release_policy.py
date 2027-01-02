@@ -127,8 +127,8 @@ def test_cron_pair_no_dst_zone_is_deduped_to_one_job() -> None:
 def test_cron_pair_halves_ordered_by_utc_offset_not_dst_flag() -> None:
     """Jan 1 and Jul 1 of the probe year are classified by comparing ``utcoffset()`` — the
     daylight half is the one with the LARGER offset (clocks sprung forward). Morocco is the
-    case a ``dst()`` heuristic mishandles: tzdata models it as permanent UTC+1 with ``dst()``
-    non-zero year-round (except the Ramadan dip in between), so both probes share an offset
+    case a ``dst()`` heuristic mishandles: through 2026 tzdata models it as year-round UTC+1 with
+    ``dst()`` non-zero (except the Ramadan dip in between), so both probes share an offset
     and the pair must be DEDUPED, not two identical 'daylight' crons.
 
     The probe year is PINNED to 2025. The default is the current UTC year, and tzdata now ends
